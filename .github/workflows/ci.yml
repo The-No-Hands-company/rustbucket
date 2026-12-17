@@ -13,7 +13,13 @@ jobs:
         os: [ ubuntu-latest, windows-latest, macos-latest ]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256)
+        shell: bash
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          git fetch --depth 1 origin "${{ github.sha }}"
+          git checkout FETCH_HEAD
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
