@@ -1,13 +1,18 @@
 use crate::backend::ArchiveBackend;
+#[cfg(any(target_os = "windows", target_os = "linux"))]
 use crate::backends::collect_input_paths;
 use crate::error::{BucketError, Result};
 use crate::format::FormatDescriptor;
-use crate::types::{ArchiveEntry, CreateOptions, EntryKind, ExtractOptions, TestReport};
+use crate::types::{ArchiveEntry, CreateOptions, ExtractOptions, TestReport};
+#[cfg(any(target_os = "windows", target_os = "linux"))]
+use crate::types::EntryKind;
 use std::path::Path;
+#[cfg(any(target_os = "windows", target_os = "linux"))]
 use wim::{Compression, ImageIndex, OpenOptions, Wim};
 
 pub struct WimBackend;
 
+#[cfg(any(target_os = "windows", target_os = "linux"))]
 impl ArchiveBackend for WimBackend {
     fn list(&self, archive_path: &Path, desc: &FormatDescriptor) -> Result<Vec<ArchiveEntry>> {
         let wim = Wim::open(archive_path, OpenOptions::default()).map_err(|e| {
@@ -156,6 +161,49 @@ impl ArchiveBackend for WimBackend {
             entries_checked: info.image_count as usize,
             ok: errors.is_empty(),
             errors,
+        })
+    }
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "linux")))]
+impl ArchiveBackend for WimBackend {
+    fn list(&self, _archive_path: &Path, desc: &FormatDescriptor) -> Result<Vec<ArchiveEntry>> {
+        Err(BucketError::UnsupportedOperation {
+            format: desc.id.0.clone(),
+            operation: "list (Windows/Linux only)",
+        })
+    }
+
+    fn extract(
+        &self,
+        _archive_path: &Path,
+        _dest_dir: &Path,
+        desc: &FormatDescriptor,
+        _opts: &ExtractOptions,
+    ) -> Result<usize> {
+        Err(BucketError::UnsupportedOperation {
+            format: desc.id.0.clone(),
+            operation: "extract (Windows/Linux only)",
+        })
+    }
+
+    fn create(
+        &self,
+        _archive_path: &Path,
+        _inputs: &[&Path],
+        desc: &FormatDescriptor,
+        _opts: &CreateOptions,
+    ) -> Result<usize> {
+        Err(BucketError::UnsupportedOperation {
+            format: desc.id.0.clone(),
+            operation: "create (Windows/Linux only)",
+        })
+    }
+
+    fn test(&self, _archive_path: &Path, desc: &FormatDescriptor) -> Result<TestReport> {
+        Err(BucketError::UnsupportedOperation {
+            format: desc.id.0.clone(),
+            operation: "test (Windows/Linux only)",
         })
     }
 }

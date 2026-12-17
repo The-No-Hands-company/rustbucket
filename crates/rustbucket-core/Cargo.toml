@@ -33,7 +33,6 @@ omnizip-zpaq.workspace = true
 unarc-rs.workspace = true
 backhand.workspace = true
 xara.workspace = true
-wim.workspace = true
 apple-dmg.workspace = true
 cfb.workspace = true
 bzip3.workspace = true
@@ -49,3 +48,6 @@ vhdx.workspace = true
 tnef.workspace = true
 lzxd.workspace = true
 md5 = "0.7.0"
+
+[target.'cfg(any(target_os = "windows", target_os = "linux"))'.dependencies]
+wim.workspace = true

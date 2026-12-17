@@ -166,7 +166,11 @@ fn test_ar_and_cab_roundtrips() {
     fs::write(&f1, b"Alpha content").unwrap();
     fs::write(&f2, vec![7u8; 1024]).unwrap();
 
-    for ext in ["ar", "cab", "wim"] {
+    #[cfg(any(target_os = "windows", target_os = "linux"))]
+    let exts = ["ar", "cab", "wim"];
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+    let exts = ["ar", "cab"];
+    for ext in exts {
         let archive = root.join(format!("test.{ext}"));
         let out_dir = root.join(format!("out_{ext}"));
         bucket
