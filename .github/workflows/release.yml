@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
@@ -34,9 +35,9 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          mkdir stage
-          cp target/release/rb.exe, target/release/rustbucket-gui.exe, README.md, LICENSE-MIT, LICENSE-APACHE, scripts/install.ps1, scripts/uninstall.ps1 stage/
-          ./target/release/rb.exe create ${{ matrix.artifact }} stage/*
+          New-Item -ItemType Directory -Force -Path stage | Out-Null
+          Copy-Item target/release/rb.exe, target/release/rustbucket-gui.exe, README.md, LICENSE-MIT, LICENSE-APACHE, scripts/install.ps1, scripts/uninstall.ps1 -Destination stage/
+          ./target/release/rb.exe create ${{ matrix.artifact }} stage/rb.exe stage/rustbucket-gui.exe stage/README.md stage/LICENSE-MIT stage/LICENSE-APACHE stage/install.ps1 stage/uninstall.ps1
       - name: Package Unix
         if: runner.os != 'Windows'
         run: |
