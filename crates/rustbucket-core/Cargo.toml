@@ -1,0 +1,51 @@
+[package]
+name = "rustbucket-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+walkdir.workspace = true
+chrono.workspace = true
+crc32fast.workspace = true
+sha2.workspace = true
+
+zip.workspace = true
+tar.workspace = true
+flate2.workspace = true
+zstd.workspace = true
+liblzma.workspace = true
+bzip2.workspace = true
+lz4_flex.workspace = true
+sevenz-rust2.workspace = true
+brotli.workspace = true
+snap.workspace = true
+ar.workspace = true
+cpio.workspace = true
+cab.workspace = true
+iso9660_simple.workspace = true
+delharc.workspace = true
+unrar-rs.workspace = true
+omnizip-zpaq.workspace = true
+unarc-rs.workspace = true
+backhand.workspace = true
+xara.workspace = true
+wim.workspace = true
+apple-dmg.workspace = true
+cfb.workspace = true
+bzip3.workspace = true
+ext4-view.workspace = true
+fatfs.workspace = true
+base64.workspace = true
+ntfs.workspace = true
+rust-lzo1x.workspace = true
+mail-parser.workspace = true
+gpt.workspace = true
+lzma-rust2.workspace = true
+vhdx.workspace = true
+tnef.workspace = true
+lzxd.workspace = true
+md5 = "0.7.0"

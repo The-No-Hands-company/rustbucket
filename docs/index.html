@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RustBucket v1.0.0 — 602-Extension Archive Manager in Rust</title>
+  <meta name="description" content="RustBucket is a fast, cross-platform archive manager written in Rust supporting 109 format handlers and 602 file extensions, AES-256 encryption, PAR2 repair, CLI, and native GUI." />
+  <link rel="canonical" href="https://rb.tnhc.dev/" />
+  <style>
+    :root {
+      --bg: #0f1216;
+      --surface: #171c22;
+      --surface-2: #1f262f;
+      --border: #2c3542;
+      --text: #eef2f7;
+      --muted: #9aa7b8;
+      --accent: #eb8234;
+      --accent-dark: #c45c24;
+      --ok: #38c172;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    [data-theme="light"] {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --border: #d7dfe9;
+      --text: #161b22;
+      --muted: #576373;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; color: var(--text); }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 6px;
+      background: linear-gradient(180deg, #465260 0 22%, #eb8234 22% 42%, #c45c24 42% 100%);
+      border: 2px solid #465260;
+      display: inline-block;
+    }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.95rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 0.95rem;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      cursor: pointer; transition: transform .12s ease, border-color .12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #111; }
+    .btn-primary:hover { background: #f2924a; border-color: #f2924a; }
+    .hero { padding: 72px 0 48px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 0.85rem; color: var(--muted); margin-bottom: 20px;
+    }
+    .pill strong { color: var(--accent); }
+    h1 { font-size: clamp(2.1rem, 5vw, 3.5rem); line-height: 1.12; margin: 0 0 18px; letter-spacing: -0.02em; }
+    .lead { max-width: 700px; margin: 0 auto 28px; color: var(--muted); font-size: 1.12rem; }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 36px; }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin-top: 24px;
+    }
+    .stat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+    }
+    .stat .val { font-size: 1.65rem; font-weight: 800; color: var(--accent); }
+    .stat .lbl { font-size: 0.88rem; color: var(--muted); }
+    section { padding: 52px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.75rem; margin: 0 0 10px; }
+    .sub { color: var(--muted); margin: 0 0 26px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.08rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+    .search-box {
+      width: 100%; max-width: 460px; padding: 11px 14px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 0.95rem; margin-bottom: 18px;
+    }
+    .fmt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .fmt-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+    }
+    .fmt-card .title { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 6px; }
+    .badge { font-family: var(--mono); font-size: 0.75rem; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--accent); }
+    .exts { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); word-break: break-word; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.93rem; }
+    th { background: var(--surface-2); font-weight: 700; }
+    tr.highlight td { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); font-weight: 600; }
+    pre {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; overflow-x: auto; font-family: var(--mono); font-size: 0.88rem;
+    }
+    footer { padding: 36px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top"><span class="brand-icon"></span>RustBucket</a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#formats">602 Formats</a>
+        <a href="#compare">Compare</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/The-No-Hands-company/rustbucket" target="_blank" rel="noopener">GitHub</a>
+        <button id="themeBtn" class="btn" style="padding:6px 12px;font-size:0.85rem;">Light</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" style="border-top:none;">
+      <div class="pill"><strong>v1.0.0 Official Release</strong> &bull; Windows, Linux &amp; macOS &bull; MIT / Apache-2.0</div>
+      <h1>One Archive Manager.<br />602 Extensions. Pure Rust.</h1>
+      <p class="lead">
+        RustBucket is a fast, memory-safe archive manager built to surpass PeaZip in format breadth while keeping a compact native GUI (<strong>14.2 MB</strong>) and full-featured CLI (<strong>10.6 MB</strong>).
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/The-No-Hands-company/rustbucket/releases/latest">Download v1.0.0</a>
+        <a class="btn" href="#formats">Explore 602 Extensions</a>
+        <a class="btn" href="https://github.com/The-No-Hands-company/rustbucket" target="_blank" rel="noopener">View Source on GitHub</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="val">109</div><div class="lbl">Format Handlers</div></div>
+        <div class="stat"><div class="val">602</div><div class="lbl">Supported Extensions</div></div>
+        <div class="stat"><div class="val">14.2 MB</div><div class="lbl">Native GUI Binary</div></div>
+        <div class="stat"><div class="val">AES-256</div><div class="lbl">+ PAR2 Reed-Solomon</div></div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Built for Power Users &amp; Everyday Workflows</h2>
+      <p class="sub">Everything from standard `.zip`/`.7z`/`.tar.zst` archives to disk images, installers, and parity repair.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Multi-Tab Native GUI</h3>
+          <p>Open multiple archives in tabs, browse with a collapsible folder tree, filter by size or file type, and inspect text, hex dumps, or PNG/JPEG/WebP images inline.</p>
+        </div>
+        <div class="card">
+          <h3>Native OS Drag-Out &amp; Shell Menu</h3>
+          <p>Drag files straight from RustBucket into Windows Explorer via COM <code>DoDragDrop</code>, or install right-click context menus &amp; file associations with <code>rb shell-install</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Deep Container Chaining</h3>
+          <p>Automatically unpacks embedded CABs inside <code>.msi</code> installers, HFS+ B-trees inside macOS <code>.dmg</code> images, NSIS/Inno Setup payloads, and <code>ANDROID!</code> boot images.</p>
+        </div>
+        <div class="card">
+          <h3>PAR2 Reed-Solomon Repair</h3>
+          <p>Create, verify, and repair damaged files using GF(2<sup>16</sup>) <code>.par2</code> parity sets directly from both the GUI and CLI (<code>rb par2-create</code> / <code>par2-repair</code>).</p>
+        </div>
+        <div class="card">
+          <h3>AES-256 &amp; Multi-Volume</h3>
+          <p>Full ZIP AES-256 and 7z AES-256 encryption (including encrypted-header listing/testing), plus seamless <code>.001</code>, <code>.z01</code>, and <code>.part01.rar</code> multi-volume support.</p>
+        </div>
+        <div class="card">
+          <h3>Fast Cross-Platform CLI (<code>rb</code>)</h3>
+          <p>Convert between formats, diff two archives, batch-extract with subfolder isolation, benchmark codecs, hash (CRC32/SHA-256), split/join, and securely wipe files.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="formats">
+      <h2>Format Coverage Explorer (109 Handlers / 602 Extensions)</h2>
+      <p class="sub">Filter by format name or extension to check support.</p>
+      <input id="fmtSearch" class="search-box" type="search" placeholder="Search formats or extensions (e.g. zst, dmg, parquet, par2, nsis)..." />
+      <div id="fmtGrid" class="fmt-grid"></div>
+    </section>
+
+    <section id="compare">
+      <h2>How RustBucket Compares</h2>
+      <p class="sub">Compact, single-binary Rust footprint with broader format coverage.</p>
+      <table>
+        <thead>
+          <tr><th>Archive Manager</th><th>Release Binary</th><th>Extensions</th><th>PAR2 Repair</th><th>VM / Disk / Firmware</th><th>Cross-Platform</th></tr>
+        </thead>
+        <tbody>
+          <tr class="highlight"><td>RustBucket v1.0.0</td><td>14.2 MB (GUI) / 10.6 MB (CLI)</td><td>602</td><td>Yes (Create/Verify/Repair)</td><td>DMG HFS+, EXT4, NTFS, QCOW2, VDI, VMDK, CHD</td><td>Windows, Linux, macOS</td></tr>
+          <tr><td>7-Zip</td><td>1.6 MB</td><td>~35</td><td>No</td><td>Partial (ISO/WIM/VHD)</td><td>Windows (CLI on Linux/macOS)</td></tr>
+          <tr><td>WinRAR</td><td>3.7 MB</td><td>~15</td><td>RAR Recovery only</td><td>ISO only</td><td>Windows (CLI on Linux/macOS)</td></tr>
+          <tr><td>PeaZip</td><td>~12–25 MB</td><td>~200+</td><td>No</td><td>Partial</td><td>Windows, Linux, macOS</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="download">
+      <h2>Download &amp; Quick Start</h2>
+      <p class="sub">Portable binaries and installers for Windows, Linux, and macOS.</p>
+      <div class="cta-row" style="justify-content:flex-start;">
+        <a class="btn btn-primary" href="https://github.com/The-No-Hands-company/rustbucket/releases/latest/download/rustbucket-v1.0.0-win64.zip">Windows x64 Portable (.zip)</a>
+        <a class="btn" href="https://github.com/The-No-Hands-company/rustbucket/releases/latest/download/rustbucket-v1.0.0-linux-x86_64.tar.gz">Linux x86_64 (.tar.gz)</a>
+        <a class="btn" href="https://github.com/The-No-Hands-company/rustbucket/releases/latest/download/rustbucket-v1.0.0-macos-universal.tar.gz">macOS (.tar.gz)</a>
+      </div>
+      <pre><code># Windows: extract portable zip and run install.ps1 (adds PATH, Start Menu &amp; Explorer menu)
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+
+# Or build from source with Cargo
+git clone https://github.com/The-No-Hands-company/rustbucket.git
+cd rustbucket
+cargo build --release
+
+# CLI examples
+rb formats
+rb create backup.tar.zst ./src ./Cargo.toml --level 6
+rb extract archive.7z.001 -o ./out --password secret
+rb par2-repair important.par2</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      RustBucket v1.0.0 &bull; Hosted at <a href="https://rb.tnhc.dev">rb.tnhc.dev</a> &bull;
+      <a href="https://github.com/The-No-Hands-company/rustbucket">The-No-Hands-company/rustbucket</a> &bull; Dual-licensed MIT / Apache-2.0
+    </div>
+  </footer>
+
+  <script>
+    const FORMATS = [
+      { name: "ZIP & Containers", cap: "R/W/T", exts: "zip, cbz, epub, jar, apk, aab, ipa, docx, xlsx, pptx, odt, ods, odp, xpi, crx, vsix, nupkg, whl, appx, msix, bacpac, dacpac, conda, opk, +300 more" },
+      { name: "7-Zip & TAR Family", cap: "R/W/T", exts: "7z, cb7, tar, gem, ova, cbt, tar.gz, tgz, crate, tar.zst, tzst, tar.xz, txz, tar.lzma, tlz, tar.bz2, tbz2, tar.bz3, tar.lz4, tar.br, tar.sz, tar.lz, tar.lzo, tar.zpaq" },
+      { name: "Compression Streams", cap: "R/W/T", exts: "gz, gzip, svgz, zst, zstd, xz, lzma, bz2, bz3, lz4, br, brotli, sz, snappy, zlib, zz, deflate, lz, lzip, lzo, lzop, zpaq" },
+      { name: "Unix, Packages & Text", cap: "R/W/T", exts: "ar, a, deb, udeb, cpio, cpio.gz, cpio.zst, cpio.xz, cpio.bz2, cpio.bz3, cpio.lz4, cpio.lzma, cpio.br, cpio.lzo, rpm, cab, msu, wim, esd, swm, uu, uue, xxe, b64, yenc, hqx" },
+      { name: "Filesystems & Disc Images", cap: "R/W/T & R/-/T", exts: "squashfs, sqfs, snap, iso, cso, isz, chd, dmg, udif (HFS+), xar, pkg, xip, fat, vfd, ima, ext2, ext3, ext4, ntfs, gpt, mbr, raw, vhd, vhdx, qcow2, vdi, vmdk" },
+      { name: "Installers, Mail & OLE2", cap: "R/-/T", exts: "msi, msp, mst, doc, xls, ppt, msg (embedded CAB), exe, sfx (ZIP/7z/NSIS/Inno), chm, chi, eml, mht, mhtml, mbox, tnef" },
+      { name: "Game, Retro & Classic Mac", cap: "R/W/T & R/-/T", exts: "asar, wad, pak_quake, vpk, bsa, ba2, grf, mpq, rar, cbr, r00, 001, z01, lha, lzh, sit, sitx, cpt, macbin, arj, arc, ace, zoo, ha, adf, d64" },
+      { name: "Firmware, Parity & Scientific", cap: "R/-/T", exts: "par2, bkf, dar, vbm, vbk, simg, bootimg, boot.img, recovery.img, fw, rom, uimage, swf, shar, npy, fits, fit, h5, hdf5, parquet, orc, avro, bag" }
+    ];
+
+    const grid = document.getElementById("fmtGrid");
+    const search = document.getElementById("fmtSearch");
+    function render(q) {
+      const ql = q.trim().toLowerCase();
+      grid.innerHTML = FORMATS.filter(f => !ql || f.name.toLowerCase().includes(ql) || f.exts.toLowerCase().includes(ql))
+        .map(f => `<div class="fmt-card"><div class="title"><span>${f.name}</span><span class="badge">${f.cap}</span></div><div class="exts">${f.exts}</div></div>`)
+        .join("");
+    }
+    search.addEventListener("input", e => render(e.target.value));
+    render("");
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      document.documentElement.setAttribute("data-theme", isLight ? "dark" : "light");
+      themeBtn.textContent = isLight ? "Light" : "Dark";
+    });
+  </script>
+</body>
+</html>

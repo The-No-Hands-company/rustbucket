@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: rustbucket-${{ github.ref_name }}-win64.zip
+          - os: ubuntu-latest
+            artifact: rustbucket-${{ github.ref_name }}-linux-x86_64.tar.gz
+          - os: macos-latest
+            artifact: rustbucket-${{ github.ref_name }}-macos-universal.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libclang-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libgtk-3-dev
+      - name: Build release
+        run: cargo build --release
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          mkdir stage
+          cp target/release/rb.exe, target/release/rustbucket-gui.exe, README.md, LICENSE-MIT, LICENSE-APACHE, scripts/install.ps1, scripts/uninstall.ps1 stage/
+          ./target/release/rb.exe create ${{ matrix.artifact }} stage/*
+      - name: Package Unix
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p stage
+          cp target/release/rb target/release/rustbucket-gui README.md LICENSE-MIT LICENSE-APACHE stage/
+          tar -czf ${{ matrix.artifact }} -C stage .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.artifact }}
