@@ -44,6 +44,17 @@ jobs:
           New-Item -ItemType Directory -Force -Path stage | Out-Null
           Copy-Item target/release/rb.exe, target/release/rustbucket-gui.exe, README.md, LICENSE-MIT, LICENSE-APACHE, scripts/install.ps1, scripts/uninstall.ps1 -Destination stage/
           ./target/release/rb.exe create ${{ matrix.artifact }} stage/rb.exe stage/rustbucket-gui.exe stage/README.md stage/LICENSE-MIT stage/LICENSE-APACHE stage/install.ps1 stage/uninstall.ps1
+          if (Get-Command iscc -ErrorAction SilentlyContinue) {
+            iscc scripts/installer.iss
+          } elseif (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") {
+            & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" scripts/installer.iss
+          } else {
+            choco install innosetup -y --no-progress
+            & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" scripts/installer.iss
+          }
+          if (Test-Path "dist/RustBucket-1.0.0-Setup.exe") {
+            Copy-Item "dist/RustBucket-1.0.0-Setup.exe" "RustBucket-${{ github.ref_name }}-Setup.exe"
+          }
       - name: Package Unix
         if: runner.os != 'Windows'
         run: |
@@ -52,4 +63,6 @@ jobs:
           tar -czf ${{ matrix.artifact }} -C stage .
       - uses: softprops/action-gh-release@v2
         with:
-          files: ${{ matrix.artifact }}
+          files: |
+            ${{ matrix.artifact }}
+            RustBucket-${{ github.ref_name }}-Setup.exe
